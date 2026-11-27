@@ -51,7 +51,7 @@
       if (en.isIntersecting) { en.target.classList.add("is-in"); revealObs.unobserve(en.target); }
     });
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-  $$("[data-reveal], .incontext").forEach((el) => revealObs.observe(el));
+  $$("[data-reveal]").forEach((el) => revealObs.observe(el));
 
   /* ---------- Word by word light-up, driven by scroll ---------- */
   const wordBlocks = $$("[data-words]").map((el) => {
@@ -314,17 +314,21 @@
   const bar = $("[data-finder-bar]", finder), count = $("[data-finder-count]", finder), back = $("[data-finder-back]", finder);
 
   const COLLECTION = {
-    Focused: { name: "Flow", why: "Composed for focus. For rooms where thinking is the work." },
+    Focused: { name: "Flow State", why: "Composed for focus. For rooms where thinking is the work." },
     Welcomed: { name: "Sanctuary", why: "Composed for arrival. The first impression a guest carries with them." },
-    "Calm and restored": { name: "Restore", why: "Composed for recovery. Quiet, considered and gentle in the air." },
-    "Close and private": { name: "Enclosed", why: "Composed for closeness. For suites, bedrooms and private rooms." },
+    "Calm and restored": { name: "Restored", why: "Composed for recovery. Quiet, considered and gentle in the air. Launching June 2027." },
+    "Close and private": { name: "Enclosed", why: "Composed for closeness. For suites, bedrooms and private rooms. Launching 13 February 2027." },
   };
+  // The ladder: Dwell 300 up to 300 m³, Atrium 600 up to 600 m³, Concourse 1500 up to 1,500 m³
+  const DWELL = "VALŌR Dwell 300", ATRIUM = "VALŌR Atrium 600", CONCOURSE = "VALŌR Concourse 1500 (2027)", SEVERAL = "Several units or HVAC";
   const UNIT = {
-    "Under 200 m²": "Dwell",
-    "200 to 1,000 m²": "Luxe",
-    "Over 1,000 m²": "Several units or HVAC",
+    "Up to 300 m³": DWELL,
+    "300 to 600 m³": ATRIUM,
+    "600 to 1,500 m³": CONCOURSE,
+    "Over 1,500 m³": SEVERAL,
     "Not sure": "We will size it with you",
   };
+  const PRODUCTS = [DWELL, ATRIUM, CONCOURSE, SEVERAL];
 
   const show = (key) => {
     Object.values(steps$).forEach((s) => s.classList.remove("is-active"));
@@ -336,7 +340,7 @@
   };
   const showResult = () => {
     const c = COLLECTION[answers.feel] || COLLECTION.Welcomed;
-    const unit = UNIT[answers.size] || "Luxe";
+    const unit = UNIT[answers.size] || "We will size it with you";
     $("[data-result-collection]", finder).textContent = c.name;
     $("[data-result-collection]", finder).classList.toggle("is-enclosed", c.name === "Enclosed");
     $("[data-result-why]", finder).textContent = c.why;
@@ -344,7 +348,7 @@
     $("[data-result-space]", finder).textContent = answers.space;
     $("[data-finder-enquire]", finder).dataset.payload = JSON.stringify({
       space: answers.space, size: answers.size, collection: c.name,
-      product: unit === "Dwell" || unit === "Luxe" ? unit : unit === "Several units or HVAC" ? unit : "",
+      product: PRODUCTS.includes(unit) ? unit : "",
     });
     show("result");
     steps$.result.focus({ preventScroll: true });
@@ -371,16 +375,23 @@
 
   /* ---------- Coverage calculator ---------- */
   const calc = $("[data-calc]");
-  const calcOut = { area: $("[data-calc-area]"), vol: $("[data-calc-vol]"), unit: $("[data-calc-unit]") };
+  const calcOut = { area: $("[data-calc-area]"), vol: $("[data-calc-vol]"), unit: $("[data-calc-unit]"), note: $("[data-calc-note]") };
   const fmt = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
   let calcState = {};
   const runCalc = () => {
     const l = parseFloat(calc.elements.l.value) || 0, w = parseFloat(calc.elements.w.value) || 0, h = parseFloat(calc.elements.h.value) || 0;
     const area = l * w, vol = area * h;
-    const unit = area <= 200 ? "Dwell" : area <= 1000 ? "Luxe" : "Several units or HVAC";
+    const unit = vol <= 300 ? DWELL : vol <= 600 ? ATRIUM : vol <= 1500 ? CONCOURSE : SEVERAL;
+    const note =
+      vol <= 150 ? "A small room. Dwell 300 can be calibrated down to suit it." :
+      vol <= 300 ? "Dwell 300 covers up to 300 m³." :
+      vol <= 600 ? "Atrium 600 covers up to 600 m³." :
+      vol <= 1500 ? "Concourse 1500 arrives in 2027. Register your interest, or we can combine units in the meantime." :
+      "Above 1,500 m³ we combine units or link to your HVAC.";
     calcOut.area.textContent = fmt.format(area);
     calcOut.vol.textContent = fmt.format(vol);
     calcOut.unit.textContent = unit;
+    calcOut.note.textContent = note;
     calcState = { area, vol, unit };
   };
   calc.addEventListener("input", () => { $$(".calc__presets button", calc).forEach((b) => b.setAttribute("aria-pressed", "false")); runCalc(); });
@@ -398,9 +409,9 @@
   $("[data-calc-enquire]").addEventListener("click", () => {
     const { area, vol, unit } = calcState;
     prefill({
-      size: area <= 200 ? "Under 200 m²" : area <= 1000 ? "200 to 1,000 m²" : "Over 1,000 m²",
+      size: vol <= 300 ? "Up to 300 m³" : vol <= 600 ? "300 to 600 m³" : vol <= 1500 ? "600 to 1,500 m³" : "Over 1,500 m³",
       product: unit,
-      message: `Our space is about ${fmt.format(area)} m² of floor and ${fmt.format(vol)} m³ of air.`,
+      message: `Our space is about ${fmt.format(vol)} m³ of air, ${fmt.format(area)} m² of floor.`,
     });
   });
 
@@ -462,19 +473,27 @@
     }, { threshold: 0.1 }).observe(a.parentElement);
   });
 
-  /* ---------- Keep the marker on the diffuser in the boutique photo ---------- */
-  // The diffuser sits at 22% across and 56% down the source image (1168 x 880),
-  // and the image is drawn with object-fit: cover at object-position 12% 50%.
-  const pinFig = $(".incontext"), pin = $(".incontext__pin");
-  const placePin = () => {
-    const box = pinFig.getBoundingClientRect();
-    const iw = 1168, ih = 880, s = Math.max(box.width / iw, box.height / ih);
-    const dw = iw * s, dh = ih * s;
-    const ox = (box.width - dw) * 0.12, oy = (box.height - dh) * 0.5;
-    pin.style.left = (ox + dw * 0.222 - 7) + "px";
-    pin.style.top = (oy + dh * 0.56 - 7) + "px";
-  };
-  if (pinFig && pin) { new ResizeObserver(placePin).observe(pinFig); placePin(); }
+  /* ---------- Colour swatches on the diffuser cards ---------- */
+  $$(".model").forEach((card) => {
+    const imgs = $$("[data-swatch-target] img", card), btns = $$("[data-swatch]", card);
+    btns.forEach((b) => b.addEventListener("click", () => {
+      btns.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      imgs.forEach((im) => im.classList.toggle("is-on", im.dataset.colour === b.dataset.swatch));
+    }));
+  });
+
+  /* ---------- Prices and post links from config.js ---------- */
+  const cfg = window.VALOR_CONFIG || {};
+  $$("[data-price]").forEach((el) => { const v = cfg.prices && cfg.prices[el.dataset.price]; if (v) el.textContent = v; });
+  $$("[data-post]").forEach((el) => {
+    const url = cfg.posts && cfg.posts[el.dataset.post];
+    if (url && /^https:\/\//.test(url)) el.href = url;
+    else {
+      el.classList.add("is-pending");
+      el.setAttribute("aria-disabled", "true");
+      $("[data-post-go]", el).textContent = "Link coming soon";
+    }
+  });
 
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 })();
