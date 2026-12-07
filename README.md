@@ -27,14 +27,14 @@ The section order follows Website Brief v1, section 5, with the changes from the
 5. Scent finder: three questions that lead to a collection and a unit, sized in m³. The answers fill in the enquiry form.
 6. The diffusers: the Atrium photo leads, then the three models as a ladder from private to public. Dwell 300 and Atrium 600 have colour swatches that switch the photo. Concourse 1500 is marked as arriving in 2027 and has a "Register your interest" button. Below them: the nebulisation diagram and a coverage calculator that recommends a model from the room's volume.
 7. Atmosphere: a full-bleed video with a fog layer.
-8. Science: cards for the founder's Instagram and LinkedIn posts, two cited figures, and a "What we do not claim" list.
+8. Science: cards for the founder's Instagram and LinkedIn posts, two cited figures, a "What we do not claim" list, and the line on fragrance certificates (available on request).
 9. Sectors: five tiles. Clicking one fills in the enquiry.
 10. How it works: four steps.
 11. For Home: home prices, including VAT.
 12. Founding Partner Programme.
-13. About.
+13. About: the text from the client's About brief (December 2026), ending with a VALŌR ATMOSPHERE sign off. The ® appears once in this section, in the "You know how a space" paragraph.
 14. Enquire.
-15. Footer, with the VAT registration number and the registered trade mark line.
+15. Footer: "Valor Atmospheres Limited, trading as Valōr Atmosphere" (the registered company name keeps no macron), the VAT registration number and the registered trade mark line.
 
 ## The diffuser ladder
 
